@@ -2,21 +2,34 @@
 
 Aplicação de gestão e marcação de aulas para uma escola de surf fictícia, desenvolvida em **OutSystems** para consolidar modelo de dados, lógica de negócio, roles e integrações.
 
-> **Estado:** em desenvolvimento — ver [Roadmap](#roadmap).
+> **Estado:** em desenvolvimento, Fase 1 (back-office) quase concluída. Ver [O que já está feito](#o-que-já-está-feito) e [Roadmap](#roadmap).
 > Projeto irmão: site de reservas para o mesmo domínio em React + TypeScript + Supabase.
 
 **Plataforma:** OutSystems 11 (O11) — Service Studio / Service Center
-**Arquitetura:** módulos por camada — `SurfSchool_Core` (entities e lógica), `SurfSchool_IS` (integrações REST), `SurfSchool` (UI)
+**Arquitetura atual:** um só módulo Reactive Web, `SurfSchool`, com entities, lógica e UI.
+**Arquitetura planeada (Fase 6):** módulos por camada — `SurfSchool_Core` (entities e lógica), `SurfSchool_IS` (integrações REST), `SurfSchool` (UI).
 
 ---
 
-## Funcionalidades
+## O que já está feito
 
-| Role | O que pode fazer |
+- **Modelo de dados completo** — 5 entities e 3 static entities (ver abaixo).
+- **Back-office (Admin):** ecrãs de lista e detalhe para tipos de aula (`LessonTypes` / `LessonTypeDetail`), instrutores (`Instructors` / `InstructorDetail`) e sessões (`Sessions` / `SessionDetail`).
+- **Server Action `SessionCreateOrUpdate`:** não deixa gravar sessões com data no passado (lança exceção com mensagem) e atribui o estado inicial às sessões novas.
+
+**Em curso na Fase 1:** página inicial (Home) com resumo do dia, filtros por data e instrutor e paginação na lista de sessões, capacidade pré-preenchida a partir do tipo de aula.
+
+---
+
+## Funcionalidades (objetivo final)
+
+| Role | O que vai poder fazer |
 |---|---|
 | **Aluno** | Ver sessões disponíveis, filtrar por data e nível, reservar, cancelar e consultar as suas reservas |
 | **Instrutor** | Ver as suas sessões do dia/semana e marcar presenças |
 | **Admin** | Gerir tipos de aula, instrutores e sessões; consultar ocupação e receita |
+
+Neste momento só existe a parte de gestão do Admin (Fase 1). Roles e áreas do aluno e do instrutor chegam na Fase 3.
 
 ---
 
@@ -79,9 +92,9 @@ erDiagram
 
 ---
 
-## Regras de negócio
+## Regras de negócio (planeado — Fase 2)
 
-Toda a lógica de reservas está em Server Actions no Core (`Booking_Create`, `Booking_Cancel`). As violações de regra lançam uma **User Exception** com mensagem clara, tratada no ecrã, e nada é gravado.
+A lógica de reservas vai ficar em Server Actions (`Booking_Create`, `Booking_Cancel`). As violações de regra vão lançar uma **User Exception** com mensagem clara, tratada no ecrã, sem gravar nada.
 
 1. **Capacidade** — a soma de pessoas das reservas confirmadas mais a nova reserva não pode exceder a capacidade da sessão.
 2. **Sem duplicados** — um aluno não pode ter duas reservas ativas na mesma sessão.
@@ -91,14 +104,14 @@ Toda a lógica de reservas está em Server Actions no Core (`Booking_Create`, `B
 6. **Cancelamento** — só até 24 h antes do início; regista `CancelledOn`.
 7. **Sessão cancelada pelo admin** — cancela automaticamente todas as reservas dessa sessão.
 
-### Segurança
+### Segurança (planeado — Fase 3)
 
 - Permissões por role em cada ecrã **e** verificação de role na lógica de servidor (esconder botões não chega).
-- Os dados do aluno são sempre filtrados pelo utilizador autenticado (`GetUserId()`), para que não seja possível aceder a reservas de outros alterando parâmetros no URL.
+- Os dados do aluno vão ser sempre filtrados pelo utilizador autenticado (`GetUserId()`), para que não seja possível aceder a reservas de outros alterando parâmetros no URL.
 
 ---
 
-## Integrações e processos automáticos
+## Integrações e processos automáticos (planeado — Fase 5)
 
 - **REST (consumo):** previsão de ondulação (Open-Meteo Marine) no detalhe da sessão, com tratamento de falha da API.
 - **REST (exposição):** `GET /sessions/available?date=...` — sessões com lugares livres.
@@ -110,6 +123,12 @@ Toda a lógica de reservas está em Server Actions no Core (`Booking_Create`, `B
 ## Roadmap
 
 - [ ] **Fase 1** — Back-office (CRUD) para tipos de aula, instrutores e sessões _(em curso)_
+  - [x] Modelo de dados
+  - [x] Listas e detalhes de tipos de aula, instrutores e sessões
+  - [x] Validação de data no passado no servidor
+  - [ ] Página inicial (Home) com resumo do dia
+  - [ ] Filtros por data e instrutor + paginação na lista de sessões
+  - [ ] Capacidade pré-preenchida a partir do tipo de aula
 - [ ] **Fase 2** — Regras de negócio de reserva e cancelamento
 - [ ] **Fase 3** — Utilizadores, roles e áreas do aluno e do instrutor
 - [ ] **Fase 4** — Block reutilizável `SessionCard` e dashboard de ocupação/receita
@@ -123,12 +142,13 @@ Toda a lógica de reservas está em Server Actions no Core (`Booking_Create`, `B
 ```
 ├── README.md
 ├── docs/
-│   └── progresso.md     # registo de progresso por fase
-├── screenshots/         # ecrãs da app, modelo de dados, lógica
-└── export/              # export da aplicação (.oml / .oap), quando disponível
+│   └── progresso.md        # registo de progresso por fase
+├── screenshots/            # ecrãs da app, modelo de dados, lógica
+└── export/
+    └── SurfSchool.oml      # export do módulo (abrir no Service Studio O11)
 ```
 
-> O código OutSystems é visual e versionado pela própria plataforma. Este repositório documenta o projeto e guarda os exports e as capturas de ecrã.
+> O código OutSystems é visual e versionado pela própria plataforma. Este repositório documenta o projeto e guarda os exports e as capturas de ecrã. O `.oml` é substituído a cada atualização; as versões anteriores ficam no histórico do Git.
 
 ---
 
