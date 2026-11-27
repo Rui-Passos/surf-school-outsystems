@@ -17,9 +17,10 @@ Aplicação de gestão e marcação de aulas para uma escola de surf fictícia, 
 - **Back-office (Admin):** ecrãs de lista e detalhe para tipos de aula (`LessonTypes` / `LessonTypeDetail`), instrutores (`Instructors` / `InstructorDetail`) e sessões (`Sessions` / `SessionDetail`).
 - **Server Action `SessionCreateOrUpdate`:** não deixa gravar sessões com data no passado (lança exceção com mensagem) e atribui o estado inicial às sessões novas.
 
-- **Página inicial (Home)** — ecrã por defeito com três contadores (sessões hoje, próximos 7 dias, instrutores ativos) em cartões, e a lista das 5 próximas sessões (Aggregate com joins a `LessonType` e `Instructor`, ordenado por data, Max Records 5).
+- **Página inicial (Home)** — ecrã por defeito com três contadores (sessões hoje, próximos 7 dias, instrutores ativos) em cartões, a lista das 5 próximas sessões (Aggregate com joins a `LessonType` e `Instructor`, ordenado por data, Max Records 5) com link para o detalhe e "Ver todas".
+- **Lista de sessões** — ordenada por data, com filtros opcionais por instrutor (dropdown) e "a partir de" uma data, combinados, e paginação no servidor (Max Records + Start Index; volta à página 1 quando os filtros mudam).
 
-**Em curso na Fase 1:** acabamentos da Home (links para o detalhe, "Ver todas"), filtros por data e instrutor e paginação na lista de sessões, capacidade pré-preenchida a partir do tipo de aula.
+**Em curso na Fase 1:** capacidade pré-preenchida a partir do tipo de aula.
 
 ---
 
@@ -129,8 +130,8 @@ A lógica de reservas vai ficar em Server Actions (`Booking_Create`, `Booking_Ca
   - [x] Listas e detalhes de tipos de aula, instrutores e sessões
   - [x] Validação de data no passado no servidor
   - [x] Página inicial (Home): contadores do dia/semana/instrutores e lista das próximas sessões
-  - [ ] Home: links para o detalhe da sessão e "Ver todas"
-  - [ ] Filtros por data e instrutor + paginação na lista de sessões
+  - [x] Home: links para o detalhe da sessão e "Ver todas"
+  - [x] Filtros por data e instrutor + paginação na lista de sessões
   - [ ] Capacidade pré-preenchida a partir do tipo de aula
 - [ ] **Fase 2** — Regras de negócio de reserva e cancelamento
 - [ ] **Fase 3** — Utilizadores, roles e áreas do aluno e do instrutor
