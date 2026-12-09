@@ -23,7 +23,7 @@ Aplicação de gestão e marcação de aulas para uma escola de surf fictícia, 
 - **Regras de capacidade (no servidor, `SessionCreateOrUpdate`)** — a capacidade de uma sessão tem de ser pelo menos 1 e não pode passar a capacidade máxima do tipo de aula (`LessonType.MaxCapacity`); proteção para tipo de aula inexistente (`GetLessonTypeById.List.Empty`). Cada violação lança uma `BusinessException` com mensagem própria.
 - **Detalhe da sessão** — tipos de aula ordenados por nível (join a `LessonLevel`, ordenação por `LessonLevel.Order`) e capacidade pré-preenchida ao escolher o tipo (`ListIndexOf` + verificação do -1).
 
-**Em curso na Fase 1:** revisão final (textos todos em português, botão Voltar nos ecrãs de detalhe).
+**Em curso na Fase 1:** revisão final — textos do ecrã todos em português.
 
 ---
 
@@ -138,7 +138,7 @@ A lógica de reservas vai ficar em Server Actions (`Booking_Create`, `Booking_Ca
   - [x] Capacidade pré-preenchida a partir do tipo de aula
   - [x] Regras de capacidade mínima/máxima no servidor
   - [ ] Textos do ecrã todos em português
-  - [ ] Botão Voltar nos ecrãs de detalhe (sessão, instrutor, tipo de aula)
+  - [x] Botão Voltar nos ecrãs de detalhe (sessão, instrutor, tipo de aula)
 - [ ] **Fase 2** — Regras de negócio de reserva e cancelamento
 - [ ] **Fase 3** — Utilizadores, roles e áreas do aluno e do instrutor
 - [ ] **Fase 4** — Block reutilizável `SessionCard` e dashboard de ocupação/receita
