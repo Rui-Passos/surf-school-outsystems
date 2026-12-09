@@ -20,7 +20,10 @@ Aplicação de gestão e marcação de aulas para uma escola de surf fictícia, 
 - **Página inicial (Home)** — ecrã por defeito com três contadores (sessões hoje, próximos 7 dias, instrutores ativos) em cartões, a lista das 5 próximas sessões (Aggregate com joins a `LessonType` e `Instructor`, ordenado por data, Max Records 5) com link para o detalhe e "Ver todas".
 - **Lista de sessões** — ordenada por data, com filtros opcionais por instrutor (dropdown) e "a partir de" uma data, combinados, e paginação no servidor (Max Records + Start Index; volta à página 1 quando os filtros mudam).
 
-**Em curso na Fase 1:** capacidade pré-preenchida a partir do tipo de aula.
+- **Regras de capacidade (no servidor, `SessionCreateOrUpdate`)** — a capacidade de uma sessão tem de ser pelo menos 1 e não pode passar a capacidade máxima do tipo de aula (`LessonType.MaxCapacity`); proteção para tipo de aula inexistente (`GetLessonTypeById.List.Empty`). Cada violação lança uma `BusinessException` com mensagem própria.
+- **Detalhe da sessão** — tipos de aula ordenados por nível (join a `LessonLevel`, ordenação por `LessonLevel.Order`) e capacidade pré-preenchida ao escolher o tipo (`ListIndexOf` + verificação do -1).
+
+**Em curso na Fase 1:** revisão final (textos todos em português, botão Voltar nos ecrãs de detalhe).
 
 ---
 
@@ -132,12 +135,19 @@ A lógica de reservas vai ficar em Server Actions (`Booking_Create`, `Booking_Ca
   - [x] Página inicial (Home): contadores do dia/semana/instrutores e lista das próximas sessões
   - [x] Home: links para o detalhe da sessão e "Ver todas"
   - [x] Filtros por data e instrutor + paginação na lista de sessões
-  - [ ] Capacidade pré-preenchida a partir do tipo de aula
+  - [x] Capacidade pré-preenchida a partir do tipo de aula
+  - [x] Regras de capacidade mínima/máxima no servidor
+  - [ ] Textos do ecrã todos em português
+  - [ ] Botão Voltar nos ecrãs de detalhe (sessão, instrutor, tipo de aula)
 - [ ] **Fase 2** — Regras de negócio de reserva e cancelamento
 - [ ] **Fase 3** — Utilizadores, roles e áreas do aluno e do instrutor
 - [ ] **Fase 4** — Block reutilizável `SessionCard` e dashboard de ocupação/receita
 - [ ] **Fase 5** — Integrações REST, Timer e lista de espera
 - [ ] **Fase 6** — Revisão de qualidade, separação Core / UI, debugging e logs
+
+**Extras (acabamentos, depois das fases principais)**
+- [ ] Versão PT/EN com a funcionalidade Multilingual do O11 (textos do ecrã; dados como nomes de tipos de aula exigem tabela de traduções)
+- [ ] Modo noturno / diurno (variáveis de cor do tema + botão de alternância)
 
 ---
 
