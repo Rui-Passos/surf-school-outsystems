@@ -15,3 +15,5 @@
 | 2026-12-10 | Fase 1 ✔ | Resto da interface em português (LessonTypes, Instructors, detalhes, títulos dos ecrãs, dropdowns "Escolha..."). Níveis com acentos. Regra da data passa a aplicar-se só a sessões novas (`Session.Id = NullIdentifier() and ...`). Dropdown do nível obrigatório. | Os Labels da Static Entity com acentos não chegavam à app: a base de dados compara texto sem acentos, por isso a publicação não via diferença — resolvido publicando duas vezes (valor temporário, depois o certo). A regra da data impedia corrigir sessões passadas; para gravar, mudei datas para o futuro (dados a corrigir). "Database Integrity Suggestion": a coluna antiga DEFAULTCAPACITY ficou na tabela depois de apagar e recriar o atributo. | Dados de Static Entities: decidir bem à partida. Regras de validação têm de distinguir criar de editar. Soft delete vs hard delete. |
 
 **Próximo:** Fase 2 — reservas (`Booking_Create`, `Booking_Cancel`). Ver também: corrigir as datas das sessões passadas que foram mudadas para o futuro e a sessão com capacidade 0.
+
+**Regra:** no fim de cada sessão de trabalho — 1-Click Publish primeiro, depois Save As do `.oml` e commit.
