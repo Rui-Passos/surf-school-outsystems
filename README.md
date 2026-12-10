@@ -2,7 +2,7 @@
 
 Aplicação de gestão e marcação de aulas para uma escola de surf fictícia, desenvolvida em **OutSystems** para consolidar modelo de dados, lógica de negócio, roles e integrações.
 
-> **Estado:** em desenvolvimento, Fase 1 (back-office) quase concluída. Ver [O que já está feito](#o-que-já-está-feito) e [Roadmap](#roadmap).
+> **Estado:** em desenvolvimento — Fase 1 (back-office) concluída; a seguir, Fase 2 (reservas). Ver [O que já está feito](#o-que-já-está-feito) e [Roadmap](#roadmap).
 > Projeto irmão: site de reservas para o mesmo domínio em React + TypeScript + Supabase.
 
 **Plataforma:** OutSystems 11 (O11) — Service Studio / Service Center
@@ -23,7 +23,7 @@ Aplicação de gestão e marcação de aulas para uma escola de surf fictícia, 
 - **Regras de capacidade (no servidor, `SessionCreateOrUpdate`)** — a capacidade de uma sessão tem de ser pelo menos 1 e não pode passar a capacidade máxima do tipo de aula (`LessonType.MaxCapacity`); proteção para tipo de aula inexistente (`GetLessonTypeById.List.Empty`). Cada violação lança uma `BusinessException` com mensagem própria.
 - **Detalhe da sessão** — tipos de aula ordenados por nível (join a `LessonLevel`, ordenação por `LessonLevel.Order`) e capacidade pré-preenchida ao escolher o tipo (`ListIndexOf` + verificação do -1).
 
-**Em curso na Fase 1:** revisão final — textos do ecrã todos em português.
+Interface toda em português (menu, ecrãs, títulos, níveis). A regra "sem datas no passado" aplica-se só a sessões novas, para permitir corrigir sessões que já aconteceram.
 
 ---
 
@@ -128,7 +128,7 @@ A lógica de reservas vai ficar em Server Actions (`Booking_Create`, `Booking_Ca
 
 ## Roadmap
 
-- [ ] **Fase 1** — Back-office (CRUD) para tipos de aula, instrutores e sessões _(em curso)_
+- [x] **Fase 1** — Back-office (CRUD) para tipos de aula, instrutores e sessões
   - [x] Modelo de dados
   - [x] Listas e detalhes de tipos de aula, instrutores e sessões
   - [x] Validação de data no passado no servidor
@@ -137,15 +137,19 @@ A lógica de reservas vai ficar em Server Actions (`Booking_Create`, `Booking_Ca
   - [x] Filtros por data e instrutor + paginação na lista de sessões
   - [x] Capacidade pré-preenchida a partir do tipo de aula
   - [x] Regras de capacidade mínima/máxima no servidor
-  - [ ] Textos do ecrã todos em português
+  - [x] Textos do ecrã todos em português
   - [x] Botão Voltar nos ecrãs de detalhe (sessão, instrutor, tipo de aula)
 - [ ] **Fase 2** — Regras de negócio de reserva e cancelamento
+  - [ ] Desativar (soft delete) instrutores e tipos de aula; listas e dropdowns só com ativos
+  - [ ] Apagar sessão só sem reservas; com reservas, cancelar (e cancelar as reservas)
+  - [ ] Editar uma sessão futura para uma data passada — decidir e validar
 - [ ] **Fase 3** — Utilizadores, roles e áreas do aluno e do instrutor
 - [ ] **Fase 4** — Block reutilizável `SessionCard` e dashboard de ocupação/receita
 - [ ] **Fase 5** — Integrações REST, Timer e lista de espera
 - [ ] **Fase 6** — Revisão de qualidade, separação Core / UI, debugging e logs
 
 **Extras (acabamentos, depois das fases principais)**
+- [ ] Paginação em português ("1 to 5 of 8 items" vem da OutSystems UI)
 - [ ] Versão PT/EN com a funcionalidade Multilingual do O11 (textos do ecrã; dados como nomes de tipos de aula exigem tabela de traduções)
 - [ ] Modo noturno / diurno (variáveis de cor do tema + botão de alternância)
 
