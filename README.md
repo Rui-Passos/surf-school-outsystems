@@ -2,7 +2,7 @@
 
 Aplicação de gestão e marcação de aulas para uma escola de surf fictícia, desenvolvida em **OutSystems** para consolidar modelo de dados, lógica de negócio, roles e integrações.
 
-> **Estado:** em desenvolvimento — Fase 1 (back-office) concluída; a seguir, Fase 2 (reservas). Ver [O que já está feito](#o-que-já-está-feito) e [Roadmap](#roadmap).
+> **Estado:** em desenvolvimento — Fase 1 (back-office) concluída; Fase 2 (reservas) em curso. Ver [O que já está feito](#o-que-já-está-feito) e [Roadmap](#roadmap).
 > Projeto irmão: site de reservas para o mesmo domínio em React + TypeScript + Supabase.
 
 **Plataforma:** OutSystems 11 (O11) — Service Studio / Service Center
@@ -22,6 +22,7 @@ Aplicação de gestão e marcação de aulas para uma escola de surf fictícia, 
 
 - **Regras de capacidade (no servidor, `SessionCreateOrUpdate`)** — a capacidade de uma sessão tem de ser pelo menos 1 e não pode passar a capacidade máxima do tipo de aula (`LessonType.MaxCapacity`); proteção para tipo de aula inexistente (`GetLessonTypeById.List.Empty`). Cada violação lança uma `BusinessException` com mensagem própria.
 - **Detalhe da sessão** — tipos de aula ordenados por nível (join a `LessonLevel`, ordenação por `LessonLevel.Order`) e capacidade pré-preenchida ao escolher o tipo (`ListIndexOf` + verificação do -1).
+- **Apagar sessão (Server Action `SessionDelete`)** — só apaga sessões futuras e sem reservas. Por ordem: sessão inexistente → sessão que já aconteceu → sessão com reservas; cada caso lança uma `BusinessException` com mensagem própria. O botão Apagar (só visível em sessões já gravadas) trata a exceção com um Exception Handler e mostra a mensagem ao utilizador.
 
 Interface toda em português (menu, ecrãs, títulos, níveis). A regra "sem datas no passado" aplica-se só a sessões novas, para permitir corrigir sessões que já aconteceram.
 
@@ -94,7 +95,8 @@ erDiagram
 
 - **`IsActive` em vez de apagar** — instrutores e tipos de aula inativos deixam de aparecer para novas marcações, mas o histórico de sessões e reservas mantém-se íntegro.
 - **`TotalPrice` guardado na reserva** — o preço fica fixado no momento da marcação; alterações futuras de preço não mudam reservas já feitas nem os relatórios de receita.
-- **Delete Rules** — _(a completar: Protect / Delete / Ignore para `Booking.SessionId`, `Session.InstructorId`, `Session.LessonTypeId`, com justificação)_
+- **Delete Rules: Protect** em `Booking.SessionId`, `Session.InstructorId` e `Session.LessonTypeId`. São dados com histórico e dinheiro associado: com Delete, apagar uma sessão apagava as reservas (e a receita); com Ignore, ficavam reservas órfãs. Em vez de apagar, instrutores e tipos de aula desativam-se e sessões com reservas cancelam-se. O Protect é a rede de segurança na base de dados; a `SessionDelete` verifica antes, para dar uma mensagem clara em vez de um erro técnico.
+- **Sessões passadas não se apagam** — mesmo sem reservas, contam para o histórico de ocupação (lugares oferecidos vs. ocupados).
 
 ---
 
@@ -141,7 +143,9 @@ A lógica de reservas vai ficar em Server Actions (`Booking_Create`, `Booking_Ca
   - [x] Botão Voltar nos ecrãs de detalhe (sessão, instrutor, tipo de aula)
 - [ ] **Fase 2** — Regras de negócio de reserva e cancelamento
   - [ ] Desativar (soft delete) instrutores e tipos de aula; listas e dropdowns só com ativos
-  - [ ] Apagar sessão só sem reservas; com reservas, cancelar (e cancelar as reservas)
+  - [x] Delete Rules decididas (Protect nas três relações)
+  - [x] Apagar sessão só se for futura e não tiver reservas (`SessionDelete` + botão Apagar)
+  - [ ] Sessão com reservas: cancelar (e cancelar as reservas) — regra 7
   - [ ] Editar uma sessão futura para uma data passada — decidir e validar
 - [ ] **Fase 3** — Utilizadores, roles e áreas do aluno e do instrutor
 - [ ] **Fase 4** — Block reutilizável `SessionCard` e dashboard de ocupação/receita
