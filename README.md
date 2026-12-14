@@ -23,6 +23,7 @@ Aplicação de gestão e marcação de aulas para uma escola de surf fictícia, 
 - **Regras de capacidade (no servidor, `SessionCreateOrUpdate`)** — a capacidade de uma sessão tem de ser pelo menos 1 e não pode passar a capacidade máxima do tipo de aula (`LessonType.MaxCapacity`); proteção para tipo de aula inexistente (`GetLessonTypeById.List.Empty`). Cada violação lança uma `BusinessException` com mensagem própria.
 - **Detalhe da sessão** — tipos de aula ordenados por nível (join a `LessonLevel`, ordenação por `LessonLevel.Order`) e capacidade pré-preenchida ao escolher o tipo (`ListIndexOf` + verificação do -1).
 - **Apagar sessão (Server Action `SessionDelete`)** — só apaga sessões futuras e sem reservas. Por ordem: sessão inexistente → sessão que já aconteceu → sessão com reservas; cada caso lança uma `BusinessException` com mensagem própria. O botão Apagar (só visível em sessões já gravadas) trata a exceção com um Exception Handler e mostra a mensagem ao utilizador.
+- **Cálculo do preço (Server Action `CalculatePrice`)** — recebe o tipo de aula, o número de pessoas, o número de crianças (menores de 12 anos no dia da aula) e se há aluguer de prancha; vai buscar o preço à base de dados (nunca o recebe do ecrã). Valida os inputs antes de consultar a base de dados. Testada com seis casos (quatro cálculos e dois erros) num ecrã de teste (`TestCalculatePrice`).
 
 Interface toda em português (menu, ecrãs, títulos, níveis). A regra "sem datas no passado" aplica-se só a sessões novas, para permitir corrigir sessões que já aconteceram.
 
@@ -81,6 +82,7 @@ erDiagram
     }
     Booking {
         int NumPeople
+        int NumChildren
         bool BoardRental
         currency TotalPrice
         datetime CreatedOn
@@ -97,6 +99,8 @@ erDiagram
 - **`TotalPrice` guardado na reserva** — o preço fica fixado no momento da marcação; alterações futuras de preço não mudam reservas já feitas nem os relatórios de receita.
 - **Delete Rules: Protect** em `Booking.SessionId`, `Session.InstructorId` e `Session.LessonTypeId`. São dados com histórico e dinheiro associado: com Delete, apagar uma sessão apagava as reservas (e a receita); com Ignore, ficavam reservas órfãs. Em vez de apagar, instrutores e tipos de aula desativam-se e sessões com reservas cancelam-se. O Protect é a rede de segurança na base de dados; a `SessionDelete` verifica antes, para dar uma mensagem clara em vez de um erro técnico.
 - **Sessões passadas não se apagam** — mesmo sem reservas, contam para o histórico de ocupação (lugares oferecidos vs. ocupados).
+- **Desconto de criança por número de crianças (`Booking.NumChildren`)** — uma reserva pode ser para um grupo misto (por exemplo, uma festa de aniversário), por isso o cliente indica quantos participantes têm menos de 12 anos no dia da aula. A idade é declarada, não calculada; registar cada participante (nome e data de nascimento) fica como possível evolução. Pacotes de aniversário resolvem-se criando um tipo de aula com preço próprio, sem código.
+- **Preço numa ação separada** — o mesmo `CalculatePrice` serve para mostrar o preço no ecrã antes de confirmar e para gravar o `TotalPrice` na reserva (uma só fórmula), e pode ser testado sem criar reservas.
 
 ---
 
@@ -108,7 +112,7 @@ A lógica de reservas vai ficar em Server Actions (`Booking_Create`, `Booking_Ca
 2. **Sem duplicados** — um aluno não pode ter duas reservas ativas na mesma sessão.
 3. **Nível** — um aluno não pode reservar uma aula de nível superior ao seu (comparação por `LessonLevel.Order`).
 4. **Sobreposição de instrutor** — um instrutor não pode ter sessões sobrepostas (`novoInício < fimExistente E novoFim > inícioExistente`).
-5. **Preço** — função `CalculatePrice`: preço base × pessoas; +10 € por pessoa com aluguer de prancha; −15 % para menores de 12 anos.
+5. **Preço** — `CalculatePrice` ✔ feito: preço base × adultos + preço base × 0,85 × crianças (menores de 12 anos no dia da aula; o desconto aplica-se só à aula) + 10 € por pessoa com aluguer de prancha. Recusa menos de 1 pessoa, crianças fora do intervalo 0…pessoas e tipo de aula inexistente.
 6. **Cancelamento** — só até 24 h antes do início; regista `CancelledOn`.
 7. **Sessão cancelada pelo admin** — cancela automaticamente todas as reservas dessa sessão.
 
@@ -146,6 +150,8 @@ A lógica de reservas vai ficar em Server Actions (`Booking_Create`, `Booking_Ca
   - [x] Delete Rules decididas (Protect nas três relações)
   - [x] Apagar sessão só se for futura e não tiver reservas (`SessionDelete` + botão Apagar)
   - [ ] Sessão com reservas: cancelar (e cancelar as reservas) — regra 7
+  - [x] Cálculo do preço (`CalculatePrice`, atributo `Booking.NumChildren`) testado com seis casos
+  - [ ] `Booking_Create` (capacidade, duplicados, nível)
   - [ ] Editar uma sessão futura para uma data passada — decidir e validar
 - [ ] **Fase 3** — Utilizadores, roles e áreas do aluno e do instrutor
 - [ ] **Fase 4** — Block reutilizável `SessionCard` e dashboard de ocupação/receita
