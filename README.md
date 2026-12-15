@@ -24,6 +24,8 @@ Aplicação de gestão e marcação de aulas para uma escola de surf fictícia, 
 - **Detalhe da sessão** — tipos de aula ordenados por nível (join a `LessonLevel`, ordenação por `LessonLevel.Order`) e capacidade pré-preenchida ao escolher o tipo (`ListIndexOf` + verificação do -1).
 - **Apagar sessão (Server Action `SessionDelete`)** — só apaga sessões futuras e sem reservas. Por ordem: sessão inexistente → sessão que já aconteceu → sessão com reservas; cada caso lança uma `BusinessException` com mensagem própria. O botão Apagar (só visível em sessões já gravadas) trata a exceção com um Exception Handler e mostra a mensagem ao utilizador.
 - **Cálculo do preço (Server Action `CalculatePrice`)** — recebe o tipo de aula, o número de pessoas, o número de crianças (menores de 12 anos no dia da aula) e se há aluguer de prancha; vai buscar o preço à base de dados (nunca o recebe do ecrã). Valida os inputs antes de consultar a base de dados. Testada com seis casos (quatro cálculos e dois erros) num ecrã de teste (`TestCalculatePrice`).
+- **Alunos** — ecrãs `Students` / `StudentDetail` (gerados a partir da entity), lista com o nível do aluno; três alunos de teste, um de cada nível, ligados a utilizadores existentes.
+- **Reservas (Server Action `Booking_Create`, em curso)** — por ordem: sessão inexistente → sessão não agendada (só `Agendada` é aceite) → sessão já começada → aluno inexistente → nível do aluno abaixo do da aula → aluno já com reserva ativa (Confirmada ou em lista de espera) nesta sessão. Falta: capacidade, preço e gravação.
 
 Interface toda em português (menu, ecrãs, títulos, níveis). A regra "sem datas no passado" aplica-se só a sessões novas, para permitir corrigir sessões que já aconteceram.
 
@@ -151,7 +153,8 @@ A lógica de reservas vai ficar em Server Actions (`Booking_Create`, `Booking_Ca
   - [x] Apagar sessão só se for futura e não tiver reservas (`SessionDelete` + botão Apagar)
   - [ ] Sessão com reservas: cancelar (e cancelar as reservas) — regra 7
   - [x] Cálculo do preço (`CalculatePrice`, atributo `Booking.NumChildren`) testado com seis casos
-  - [ ] `Booking_Create` (capacidade, duplicados, nível)
+  - [x] Ecrãs de alunos e alunos de teste (um por nível)
+  - [ ] `Booking_Create` — [x] sessão disponível, [x] aluno, [x] nível, [x] duplicados, [ ] capacidade, [ ] preço e gravação
   - [ ] Editar uma sessão futura para uma data passada — decidir e validar
 - [ ] **Fase 3** — Utilizadores, roles e áreas do aluno e do instrutor
 - [ ] **Fase 4** — Block reutilizável `SessionCard` e dashboard de ocupação/receita
