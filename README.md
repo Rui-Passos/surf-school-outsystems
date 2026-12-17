@@ -57,32 +57,40 @@ erDiagram
     BookingStatus ||--o{ Booking : "estado"
 
     LessonType {
+        id LessonLevelId FK
         text Name
         text Description
         int DurationMinutes
         currency PricePerPerson
-        int DefaultCapacity
+        int MaxCapacity
         bool IsActive
     }
     Instructor {
         text Name
         email Email
         phone Phone
-        id UserId
+        id UserId FK
         bool IsActive
     }
     Student {
-        id UserId
+        id UserId FK
+        id LessonLevelId FK
         text Name
         phone Phone
         date BirthDate
     }
     Session {
+        id LessonTypeId FK
+        id InstructorId FK
+        id SessionStatusId FK
         datetime StartDateTime
         int Capacity
         text Notes
     }
     Booking {
+        id SessionId FK
+        id StudentId FK
+        id BookingStatusId FK
         int NumPeople
         int NumChildren
         bool BoardRental
